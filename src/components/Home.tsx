@@ -25,23 +25,23 @@ export default function Home({ items, records, pinnedItemId, onPinItem, onOpenIt
   const note = pinnedItem ? pinnedNote(pinnedItem, records) : findNote(items, records);
 
   return (
-    <div className="min-h-screen bg-paper pb-28">
-      <div className="px-6 pt-8 pb-6">
+    <div className="min-h-screen bg-cover-yellow pb-28">
+      <div className="bg-cover-red px-6 pt-8 pb-8">
         {items.length > 0 && (
           <button onClick={() => setShowPinPicker(true)} className="max-w-full text-left" aria-label="맨 위 알림 바꾸기">
             <StatusNote days={note?.days ?? 0} name={note?.name ?? ""} suffix={note?.suffix ?? "잊으면 안 되는 일을 골라주세요"} pinned={Boolean(pinnedItem)} />
           </button>
         )}
-        <p className="mt-14 text-sm text-mute">2manythings</p>
-        <h1 className="mt-1 h-11 overflow-hidden text-[30px] leading-[44px] text-ink">
+        <p className="mt-14 text-sm text-cover-yellow">2manythings</p>
+        <h1 className="mt-1 h-11 overflow-hidden text-[30px] leading-[44px] text-card">
           <RotatingWord words={recentNames} fallback="오늘도 하나 했다" />
         </h1>
       </div>
 
-      <div className="px-6">
+      <div className="px-6 pt-6">
         <button
           onClick={onAddRecord}
-          className="w-full bg-ink text-paper rounded-xl py-4 font-medium flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
+          className="w-full bg-cover-navy text-card rounded-xl py-4 flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
         >
           <span className="text-lg leading-none">＋</span>
           <span>기록하기</span>
@@ -64,7 +64,7 @@ export default function Home({ items, records, pinnedItemId, onPinItem, onOpenIt
                   <span className="transition-transform duration-300 group-active:scale-125 group-active:-rotate-6"><ItemIcon emoji={item.emoji} /></span>
                   <span className="flex-1 min-w-0">
                     <span className="block text-ink leading-snug">{item.name}</span>
-                    <span className="block text-xs text-mute">마지막 {relativeLabel(lastDate)}</span>
+                    <span className="block text-xs text-cover-mute">마지막 {relativeLabel(lastDate)}</span>
                   </span>
                   <span className="shrink-0 text-sm text-ink tabular-nums">{count}회</span>
                 </button>
@@ -121,9 +121,9 @@ function RotatingWord({ words, fallback }: { words: string[]; fallback: string }
 // 항목 이름이 길면 이름만 줄이고, "· 9일째" 같은 뒷부분은 한 덩어리로 지킨다
 function StatusNote({ days, name, suffix, pinned }: { days: number; name: string; suffix: string; pinned: boolean }) {
   return (
-    <div className="flex items-center gap-2.5 text-sm text-ink">
+    <div className="flex items-center gap-2.5 text-sm text-card">
       <span className="shrink-0 [perspective:200px]">
-        <span className="relative block h-[26px] w-6 origin-top animate-page-flip rounded-[3px] border border-ink bg-card">
+        <span className="relative block h-[26px] w-6 origin-top animate-page-flip rounded-[3px] border border-ink bg-card text-ink">
           <span className="absolute inset-x-0 top-0 h-[5px] bg-ink" />
           <span className="absolute inset-x-0 bottom-0 text-center text-[10px] leading-[19px] tabular-nums">
             {Math.min(days, 99)}
@@ -134,7 +134,7 @@ function StatusNote({ days, name, suffix, pinned }: { days: number; name: string
         {name && <span className="truncate">{name}</span>}
         <span className="shrink-0 whitespace-pre">{suffix}</span>
       </span>
-      <span className="shrink-0 text-mute">{pinned ? "· 고정 ›" : "›"}</span>
+      <span className="shrink-0 text-cover-yellow">{pinned ? "· 고정 ›" : "›"}</span>
     </div>
   );
 }
@@ -154,28 +154,28 @@ function PinPicker({
   return (
     <div className="fixed inset-0 bg-ink/40 flex items-end sm:items-center justify-center z-50" onClick={onClose}>
       <div
-        className="bg-paper w-full sm:max-w-md sm:rounded-3xl rounded-t-3xl p-6 space-y-4 max-h-[80vh] overflow-y-auto"
+        className="bg-cover-yellow w-full sm:max-w-md sm:rounded-3xl rounded-t-3xl p-6 space-y-4 max-h-[80vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
           <h2 className="text-lg text-ink">맨 위에 올릴 항목</h2>
-          <button onClick={onClose} className="text-mute text-sm">닫기</button>
+          <button onClick={onClose} className="text-cover-mute text-sm">닫기</button>
         </div>
         <ul className="space-y-1.5">
           <li>
-            <button onClick={() => onPick(undefined)} className={`${option} ${pinnedItemId ? "bg-card" : "bg-ink text-paper"}`}>
+            <button onClick={() => onPick(undefined)} className={`${option} ${pinnedItemId ? "bg-card" : "bg-cover-navy text-card"}`}>
               <span className="flex-1">자동으로 골라주기</span>
-              <span className={`text-xs ${pinnedItemId ? "text-mute" : "text-paper/70"}`}>늦어진 일을 알려줘요</span>
+              <span className={`text-xs ${pinnedItemId ? "text-cover-mute" : "text-card/70"}`}>늦어진 일을 알려줘요</span>
             </button>
           </li>
           {items.map((item) => {
             const selected = item.id === pinnedItemId;
             return (
               <li key={item.id}>
-                <button onClick={() => onPick(item.id)} className={`${option} ${selected ? "bg-ink text-paper" : "bg-card text-ink"}`}>
-                  <ItemIcon emoji={item.emoji} className={selected ? "text-paper" : ""} />
+                <button onClick={() => onPick(item.id)} className={`${option} ${selected ? "bg-cover-navy text-card" : "bg-card text-ink"}`}>
+                  <ItemIcon emoji={item.emoji} className={selected ? "text-card" : ""} />
                   <span className="flex-1">{item.name}</span>
-                  {selected && <span className="text-xs text-paper/70">고정됨</span>}
+                  {selected && <span className="text-xs text-card/70">고정됨</span>}
                 </button>
               </li>
             );
@@ -222,7 +222,7 @@ function findNote(items: Item[], records: Record[]) {
 
 function EmptyState() {
   return (
-    <div className="text-center py-16 text-mute text-sm space-y-1">
+    <div className="text-center py-16 text-cover-mute text-sm space-y-1">
       <p>아직 기록이 없어요.</p>
       <p>오늘 뭘 했는지 하나 남겨볼까요?</p>
     </div>
