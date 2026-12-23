@@ -15,7 +15,7 @@ const WEEKDAY_LABELS_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 const MONTH_LABELS_EN = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
 function weekdayColor(weekday: number) {
-  if (weekday === 0) return "text-red";
+  if (weekday === 0) return "text-sun";
   if (weekday === 6) return "text-sat";
   return "text-ink";
 }
@@ -57,16 +57,11 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
 
   return (
     <div className="min-h-screen bg-paper pb-28">
-      {/* 벽걸이 달력 윗부분: 빨간 띠 + 남색 타원 안의 연도 */}
-      <div className="flex justify-center bg-red px-6 py-6">
-        <p className="rounded-full bg-navy px-6 py-1 text-xl text-card tabular-nums" aria-hidden="true">{year}</p>
-      </div>
-
-      <div className="px-6 pt-4">
+      <div className="px-6 pt-8">
         <div className="flex items-center justify-between mb-4">
           <button onClick={() => goToMonth(-1)} className="h-11 w-11 text-left text-2xl text-mute" aria-label="이전 달">‹</button>
           <h1 className="flex items-baseline text-ink" aria-label={`${year}년 ${month + 1}월`}>
-            <span className="w-14" />
+            <span className="w-14 text-right text-sm tabular-nums">{year}</span>
             <span className="w-20 text-center text-[48px] leading-none">{month + 1}</span>
             <span className="w-14 text-sm">{MONTH_LABELS_EN[month]}</span>
           </h1>
@@ -90,7 +85,7 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
             const isToday = cell.date === today;
             const dayNumber = Number(cell.date.slice(8, 10));
             const holiday = holidayName(cell.date);
-            const color = isSelected ? "text-card" : holiday ? "text-red" : weekdayColor(i % 7);
+            const color = isSelected ? "text-paper" : holiday ? "text-sun" : weekdayColor(i % 7);
             return (
               <button
                 key={cell.date}
@@ -98,13 +93,13 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
                 aria-pressed={isSelected}
                 aria-label={`${Number(cell.date.slice(5, 7))}월 ${dayNumber}일${isToday ? " 오늘" : ""}${holiday ? ` ${holiday}` : ""}, 기록 ${dayRecords.length}개`}
                 className={`flex h-16 flex-col items-center gap-1.5 pt-2 ${
-                  isSelected ? "bg-navy" : isToday ? "bg-soft" : "bg-card"
+                  isSelected ? "bg-ink" : isToday ? "bg-sand" : "bg-card"
                 }`}
               >
                 <span className={`text-[22px] leading-none tabular-nums ${color} ${cell.inMonth ? "" : "opacity-30"}`}>
                   {dayNumber}
                 </span>
-                <span className={`flex h-4 items-center ${isSelected ? "text-card" : "text-ink"} ${cell.inMonth ? "" : "opacity-30"}`}>
+                <span className={`flex h-4 items-center ${isSelected ? "text-paper" : "text-ink"} ${cell.inMonth ? "" : "opacity-30"}`}>
                   {dayRecords.slice(0, dayRecords.length > 2 ? 1 : 2).map((r) => (
                     <ItemIcon key={r.id} emoji={itemMap.get(r.itemId)!.emoji} size={16} />
                   ))}
@@ -117,9 +112,9 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
       </div>
 
       <div className="px-6 mt-8">
-        <h2 className="text-sm text-ink mb-3">
+        <h2 className="text-sm font-medium text-ink mb-3">
           {Number(selectedDate.slice(5, 7))}월 {Number(selectedDate.slice(8, 10))}일 기록
-          {selectedHoliday && <span className="ml-2 rounded-full bg-red px-2 py-0.5 text-xs text-card">{selectedHoliday}</span>}
+          {selectedHoliday && <span className="ml-2 text-xs text-sun">{selectedHoliday}</span>}
         </h2>
         {selectedRecords.length === 0 ? (
           <p className="text-sm text-mute">이 날은 기록이 없어요.</p>
@@ -135,9 +130,9 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
                     className="w-full flex items-center gap-3 bg-card rounded-xl px-4 py-3 text-left"
                   >
                     <ItemIcon emoji={item.emoji} />
-                    <span className="flex-1 text-ink">{item.name}</span>
+                    <span className="flex-1 text-ink font-medium">{item.name}</span>
                     {r.reason && (
-                      <span className="max-w-[5.5rem] truncate text-xs text-mute">{r.reason}</span>
+                      <span className="max-w-[5.5rem] truncate text-xs text-mute/80">{r.reason}</span>
                     )}
                   </button>
                 </li>

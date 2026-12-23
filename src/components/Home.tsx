@@ -26,22 +26,22 @@ export default function Home({ items, records, pinnedItemId, onPinItem, onOpenIt
 
   return (
     <div className="min-h-screen bg-paper pb-28">
-      <div className="bg-red px-6 pt-8 pb-8">
+      <div className="px-6 pt-8 pb-6">
         {items.length > 0 && (
           <button onClick={() => setShowPinPicker(true)} className="max-w-full text-left" aria-label="맨 위 알림 바꾸기">
             <StatusNote days={note?.days ?? 0} name={note?.name ?? ""} suffix={note?.suffix ?? "잊으면 안 되는 일을 골라주세요"} pinned={Boolean(pinnedItem)} />
           </button>
         )}
-        <p className="mt-14 text-sm text-paper">2manythings</p>
-        <h1 className="mt-1 h-11 overflow-hidden text-[30px] leading-[44px] text-card">
+        <p className="mt-14 text-sm text-mute">2manythings</p>
+        <h1 className="mt-1 h-11 overflow-hidden text-[30px] leading-[44px] text-ink">
           <RotatingWord words={recentNames} fallback="오늘도 하나 했다" />
         </h1>
       </div>
 
-      <div className="px-6 pt-6">
+      <div className="px-6">
         <button
           onClick={onAddRecord}
-          className="w-full bg-navy text-card rounded-xl py-4 flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
+          className="w-full bg-ink text-paper rounded-xl py-4 font-medium flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
         >
           <span className="text-lg leading-none">＋</span>
           <span>기록하기</span>
@@ -121,9 +121,9 @@ function RotatingWord({ words, fallback }: { words: string[]; fallback: string }
 // 항목 이름이 길면 이름만 줄이고, "· 9일째" 같은 뒷부분은 한 덩어리로 지킨다
 function StatusNote({ days, name, suffix, pinned }: { days: number; name: string; suffix: string; pinned: boolean }) {
   return (
-    <div className="flex items-center gap-2.5 text-sm text-card">
+    <div className="flex items-center gap-2.5 text-sm text-ink">
       <span className="shrink-0 [perspective:200px]">
-        <span className="relative block h-[26px] w-6 origin-top animate-page-flip rounded-[3px] border border-ink bg-card text-ink">
+        <span className="relative block h-[26px] w-6 origin-top animate-page-flip rounded-[3px] border border-ink bg-card">
           <span className="absolute inset-x-0 top-0 h-[5px] bg-ink" />
           <span className="absolute inset-x-0 bottom-0 text-center text-[10px] leading-[19px] tabular-nums">
             {Math.min(days, 99)}
@@ -134,7 +134,7 @@ function StatusNote({ days, name, suffix, pinned }: { days: number; name: string
         {name && <span className="truncate">{name}</span>}
         <span className="shrink-0 whitespace-pre">{suffix}</span>
       </span>
-      <span className="shrink-0 text-paper">{pinned ? "· 고정 ›" : "›"}</span>
+      <span className="shrink-0 text-mute">{pinned ? "· 고정 ›" : "›"}</span>
     </div>
   );
 }
@@ -163,19 +163,19 @@ function PinPicker({
         </div>
         <ul className="space-y-1.5">
           <li>
-            <button onClick={() => onPick(undefined)} className={`${option} ${pinnedItemId ? "bg-card" : "bg-navy text-card"}`}>
+            <button onClick={() => onPick(undefined)} className={`${option} ${pinnedItemId ? "bg-card" : "bg-ink text-paper"}`}>
               <span className="flex-1">자동으로 골라주기</span>
-              <span className={`text-xs ${pinnedItemId ? "text-mute" : "text-card/70"}`}>늦어진 일을 알려줘요</span>
+              <span className={`text-xs ${pinnedItemId ? "text-mute" : "text-paper/70"}`}>늦어진 일을 알려줘요</span>
             </button>
           </li>
           {items.map((item) => {
             const selected = item.id === pinnedItemId;
             return (
               <li key={item.id}>
-                <button onClick={() => onPick(item.id)} className={`${option} ${selected ? "bg-navy text-card" : "bg-card text-ink"}`}>
-                  <ItemIcon emoji={item.emoji} className={selected ? "text-card" : ""} />
+                <button onClick={() => onPick(item.id)} className={`${option} ${selected ? "bg-ink text-paper" : "bg-card text-ink"}`}>
+                  <ItemIcon emoji={item.emoji} className={selected ? "text-paper" : ""} />
                   <span className="flex-1">{item.name}</span>
-                  {selected && <span className="text-xs text-card/70">고정됨</span>}
+                  {selected && <span className="text-xs text-paper/70">고정됨</span>}
                 </button>
               </li>
             );
