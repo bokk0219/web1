@@ -15,6 +15,13 @@ const WEEKDAY_HANJA = ["日", "月", "火", "水", "木", "金", "土"];
 const WEEKDAY_LABELS_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 const MONTH_LABELS_EN = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
+// 일요일·공휴일은 빨강, 토요일은 파랑. 공휴일인 토요일은 빨강
+function dayColor(weekday: number, isHoliday = false) {
+  if (weekday === 0 || isHoliday) return "text-cover-red";
+  if (weekday === 6) return "text-sat";
+  return "text-ink";
+}
+
 export default function CalendarView({ items, records, onOpenItem }: CalendarViewProps) {
   const today = todayISO();
   const [year, setYear] = useState(Number(today.slice(0, 4)));
@@ -65,7 +72,7 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
 
         <div className="grid grid-cols-7 divide-x divide-line overflow-hidden rounded-xl border border-ink bg-card text-center">
           {WEEKDAY_HANJA.map((w, i) => (
-            <div key={w} className="py-1.5 text-ink">
+            <div key={w} className={`py-1.5 ${dayColor(i)}`}>
               <p className="scale-x-110 font-cal-hanja text-xl font-black leading-tight">{w}</p>
               <p className="font-cal-serif text-[10px] font-bold leading-tight tracking-wide">{WEEKDAY_LABELS_EN[i]}</p>
             </div>
@@ -74,7 +81,7 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
 
         {/* 칸 사이 1px 틈으로 바탕색이 비쳐 구분선이 된다 */}
         <div className="mt-2 grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-ink bg-line">
-          {cells.map((cell) => {
+          {cells.map((cell, i) => {
             const dayRecords = (recordsByDate.get(cell.date) ?? []).filter((r) => itemMap.has(r.itemId));
             const isSelected = cell.date === selectedDate;
             const isToday = cell.date === today;
@@ -90,10 +97,10 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
                   isSelected ? "bg-ink" : isToday ? "bg-sand" : "bg-card"
                 }`}
               >
-                {/* 다른 달은 사진처럼 테두리만 있는 숫자, 공휴일은 빨간색 */}
+                {/* 다른 달은 사진처럼 테두리만 있는 숫자 */}
                 <span
                   className={`font-cal-num text-2xl font-extrabold leading-none ${
-                    isSelected ? "text-paper" : holiday ? "text-cover-red" : "text-ink"
+                    isSelected ? "text-paper" : dayColor(i % 7, Boolean(holiday))
                   } ${cell.inMonth ? "" : "opacity-50 [-webkit-text-fill-color:transparent] [-webkit-text-stroke:0.75px_currentColor]"}`}
                 >
                   <span className="inline-block origin-bottom scale-y-110">{dayNumber}</span>

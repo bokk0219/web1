@@ -11,7 +11,7 @@ export default {
         mute: "#8c8a86",
         line: "#e7e5e1",
         sun: "#b3262e", // 표지 달력의 일요일
-        sat: "#1f3f7a", // 표지 달력의 토요일
+        sat: "#1f3f7a", // 표지와 달력 화면의 토요일
         // 벽걸이 달력 색: 시작 화면(표지)과 항목 화면들
         "cover-red": "#a8232b",
         "cover-yellow": "#f2cc4b",
