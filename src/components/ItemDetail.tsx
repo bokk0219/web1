@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Item, Record } from "../types";
 import { computeStats, formatDateKorean, relativeLabel } from "../utils/stats";
 import ItemIcon from "./ItemIcon";
+import ConfirmDialog from "./ConfirmDialog";
 
 interface ItemDetailProps {
   item: Item;
@@ -24,6 +25,8 @@ export default function ItemDetail({
   onDeleteRecord,
   onDeleteItem,
 }: ItemDetailProps) {
+  // 지우기 전에 확인할 대상: 기록 하나 또는 항목 전체
+  const [deleting, setDeleting] = useState<Record | "item" | null>(null);
   const stats = computeStats(records);
   const sortedDesc = [...records].sort((a, b) => b.date.localeCompare(a.date));
   const chartIntervals = stats.intervals.slice(-CHART_BARS);
@@ -108,7 +111,7 @@ export default function ItemDetail({
                   </div>
                   <span className="text-xs text-cover-mute">{relativeLabel(r.date)}</span>
                   <button
-                    onClick={() => onDeleteRecord(r.id)}
+                    onClick={() => setDeleting(r)}
                     className="text-cover-mute hover:text-ink text-xs px-1"
                   >
                     삭제
@@ -119,10 +122,34 @@ export default function ItemDetail({
           )}
         </div>
 
-        <button onClick={onDeleteItem} className="w-full text-center text-xs text-cover-mute mt-10 py-2">
+        <button onClick={() => setDeleting("item")} className="w-full text-center text-xs text-cover-mute mt-10 py-2">
           이 항목 삭제하기
         </button>
       </div>
+
+      {deleting === "item" && (
+        <ConfirmDialog
+          title="이 항목을 지울까요?"
+          message={
+            stats.count > 0
+              ? `기록 ${stats.count}개도 함께 지워지고, 되돌릴 수 없어요.`
+              : "되돌릴 수 없어요."
+          }
+          onConfirm={onDeleteItem}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
+      {deleting && deleting !== "item" && (
+        <ConfirmDialog
+          title="이 기록을 지울까요?"
+          message={`${formatDateKorean(deleting.date)} 기록이에요. 되돌릴 수 없어요.`}
+          onConfirm={() => {
+            onDeleteRecord(deleting.id);
+            setDeleting(null);
+          }}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
     </div>
   );
 }
