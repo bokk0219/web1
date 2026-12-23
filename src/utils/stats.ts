@@ -4,9 +4,6 @@ export interface IntervalStats {
   count: number;
   intervals: number[]; // days between consecutive records, oldest-pair first
   average: number | null;
-  shortest: number | null;
-  longest: number | null;
-  latest: number | null; // interval between the two most recent records
   daysSinceLast: number | null;
 }
 
@@ -28,9 +25,6 @@ export function computeStats(records: Record[]): IntervalStats {
     intervals.length > 0
       ? Math.round((intervals.reduce((s, v) => s + v, 0) / intervals.length) * 10) / 10
       : null;
-  const shortest = intervals.length > 0 ? Math.min(...intervals) : null;
-  const longest = intervals.length > 0 ? Math.max(...intervals) : null;
-  const latest = intervals.length > 0 ? intervals[intervals.length - 1] : null;
   const daysSinceLast =
     sorted.length > 0 ? daysBetween(sorted[sorted.length - 1].date, todayISOLocal()) : null;
 
@@ -38,9 +32,6 @@ export function computeStats(records: Record[]): IntervalStats {
     count: sorted.length,
     intervals,
     average,
-    shortest,
-    longest,
-    latest,
     daysSinceLast,
   };
 }

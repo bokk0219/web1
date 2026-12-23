@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Item, Record } from "../types";
-import { computeStats, relativeLabel } from "../utils/stats";
+import { computeStats } from "../utils/stats";
 import ItemIcon from "./ItemIcon";
 
 interface HomeProps {
@@ -54,7 +54,7 @@ export default function Home({ items, records, pinnedItemId, onPinItem, onOpenIt
           <EmptyState />
         ) : (
           <ol className="space-y-2">
-            {top.map(({ item, count, lastDate }, i) => (
+            {top.map(({ item, count }, i) => (
               <li key={item.id}>
                 <button
                   onClick={() => onOpenItem(item.id)}
@@ -62,10 +62,7 @@ export default function Home({ items, records, pinnedItemId, onPinItem, onOpenIt
                 >
                   <span className="w-4 shrink-0 text-center text-xl leading-none text-ink tabular-nums">{i + 1}</span>
                   <span className="transition-transform duration-300 group-active:scale-125 group-active:-rotate-6"><ItemIcon emoji={item.emoji} /></span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-ink leading-snug">{item.name}</span>
-                    <span className="block text-xs text-cover-mute">마지막 {relativeLabel(lastDate)}</span>
-                  </span>
+                  <span className="flex-1 min-w-0 text-ink leading-snug">{item.name}</span>
                   <span className="shrink-0 text-sm text-ink tabular-nums">{count}회</span>
                 </button>
               </li>

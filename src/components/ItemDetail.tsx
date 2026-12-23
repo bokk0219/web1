@@ -48,11 +48,9 @@ export default function ItemDetail({
           {stats.count === 0 ? (
             <p className="text-sm text-cover-mute">아직 패턴을 발견하기엔 기록이 부족해요. 하나 더 기록해볼까요?</p>
           ) : (
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <StatBox label="평균 간격" value={stats.average !== null ? `${stats.average}일` : "-"} />
-              <StatBox label="최근 간격" value={stats.latest !== null ? `${stats.latest}일` : "-"} />
-              <StatBox label="가장 짧은 간격" value={stats.shortest !== null ? `${stats.shortest}일` : "-"} />
-              <StatBox label="가장 긴 간격" value={stats.longest !== null ? `${stats.longest}일` : "-"} />
+            <div className="bg-cover-soft rounded-xl px-3 py-2.5">
+              <p className="text-cover-mute text-xs">평균 간격</p>
+              <p className="text-lg text-ink">{stats.average !== null ? `${stats.average}일` : "-"}</p>
             </div>
           )}
           {stats.daysSinceLast !== null && (
@@ -150,15 +148,6 @@ export default function ItemDetail({
           onCancel={() => setDeleting(null)}
         />
       )}
-    </div>
-  );
-}
-
-function StatBox({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-cover-soft rounded-xl px-3 py-2.5">
-      <p className="text-cover-mute text-xs">{label}</p>
-      <p className="text-lg text-ink">{value}</p>
     </div>
   );
 }

@@ -10,6 +10,8 @@ interface ItemsListProps {
 }
 
 export default function ItemsList({ items, records, onOpenItem, onAddItem }: ItemsListProps) {
+  const rows = items.map((item) => dueRow(item, records)).sort((a, b) => b.order - a.order);
+
   return (
     <div className="min-h-screen bg-cover-yellow pb-28">
       <div className="bg-cover-red px-6 py-8 flex items-center justify-between">
@@ -26,30 +28,39 @@ export default function ItemsList({ items, records, onOpenItem, onAddItem }: Ite
             <p>기록하고 싶은 생활 습관을 추가해보세요.</p>
           </div>
         ) : (
-          items.map((item) => {
-            const itemRecords = records.filter((r) => r.itemId === item.id);
-            const stats = computeStats(itemRecords);
-            return (
-              <button
-                key={item.id}
-                onClick={() => onOpenItem(item.id)}
-                className="w-full flex items-center gap-3 bg-card rounded-xl px-4 py-3.5 text-left"
-              >
-                <ItemIcon emoji={item.emoji} />
-                <div className="flex-1">
-                  <p className="text-ink">{item.name}</p>
-                  <p className="text-xs text-cover-mute">
-                    {stats.count === 0
-                      ? "아직 기록 없음"
-                      : `총 ${stats.count}회${stats.average !== null ? ` · 평균 ${stats.average}일` : ""}`}
-                  </p>
-                </div>
-                <span className="text-cover-mute">›</span>
-              </button>
-            );
-          })
+          rows.map(({ item, text, isDue }) => (
+            <button
+              key={item.id}
+              onClick={() => onOpenItem(item.id)}
+              className="w-full flex items-center gap-3 bg-card rounded-xl px-4 py-3.5 text-left"
+            >
+              <ItemIcon emoji={item.emoji} />
+              <div className="flex-1">
+                <p className="text-ink">{item.name}</p>
+                <p className={`text-xs ${isDue ? "text-cover-red" : "text-cover-mute"}`}>{text}</p>
+              </div>
+              <span className="text-cover-mute">›</span>
+            </button>
+          ))
         )}
       </div>
     </div>
   );
+}
+
+// 한 항목의 "지난 날 · 평소 간격" 문구와 순서.
+// 평소 간격에 비해 많이 지난 것부터, 그다음 평소 간격을 아직 모르는 것, 기록이 없는 것 순으로 놓는다.
+function dueRow(item: Item, records: Record[]) {
+  const { daysSinceLast: days, average } = computeStats(records.filter((r) => r.itemId === item.id));
+  if (days === null) return { item, text: "아직 기록 없음", isDue: false, order: -2 };
+
+  const since = days <= 0 ? "오늘 했어요" : `${days}일 지남`;
+  if (!average) return { item, text: since, isDue: false, order: -1 / (Math.max(days, 0) + 1) };
+
+  return {
+    item,
+    text: `${since} · 평소 ${Math.max(1, Math.round(average))}일마다`,
+    isDue: days >= average,
+    order: Math.max(days, 0) / average,
+  };
 }
