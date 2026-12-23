@@ -10,6 +10,15 @@ interface CalendarViewProps {
   onOpenItem: (itemId: string) => void;
 }
 
+const WEEKDAY_LABELS_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const MONTH_LABELS_EN = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+function weekdayColor(weekday: number) {
+  if (weekday === 0) return "text-sun";
+  if (weekday === 6) return "text-sat";
+  return "text-ink";
+}
+
 export default function CalendarView({ items, records, onOpenItem }: CalendarViewProps) {
   const today = todayISO();
   const [year, setYear] = useState(Number(today.slice(0, 4)));
@@ -44,54 +53,53 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
   }
 
   return (
-    <div className="min-h-screen bg-cream pb-28">
-      <div className="px-6 pt-10 pb-6">
-        <h1 className="text-2xl text-ink">달력으로 보기</h1>
-        <p className="text-stone text-sm">날짜별로 뭘 했는지 한눈에.</p>
-      </div>
-
-      <div className="px-6">
+    <div className="min-h-screen bg-paper pb-28">
+      <div className="px-6 pt-8">
         <div className="flex items-center justify-between mb-4">
-          <button onClick={() => goToMonth(-1)} className="text-stone text-lg px-2">‹</button>
-          <p className="text-lg text-ink">{year}년 {month + 1}월</p>
-          <button onClick={() => goToMonth(1)} className="text-stone text-lg px-2">›</button>
+          <button onClick={() => goToMonth(-1)} className="h-11 w-11 text-left text-2xl text-mute" aria-label="이전 달">‹</button>
+          <h1 className="flex items-baseline text-ink" aria-label={`${year}년 ${month + 1}월`}>
+            <span className="w-14 text-right text-sm tabular-nums">{year}</span>
+            <span className="w-20 text-center text-[48px] leading-none">{month + 1}</span>
+            <span className="w-14 text-sm">{MONTH_LABELS_EN[month]}</span>
+          </h1>
+          <button onClick={() => goToMonth(1)} className="h-11 w-11 text-right text-2xl text-mute" aria-label="다음 달">›</button>
         </div>
 
-        <div className="grid grid-cols-7 text-center text-xs text-stone mb-2">
-          {WEEKDAY_LABELS.map((w) => (
-            <div key={w}>{w}</div>
+        <div className="grid grid-cols-7 divide-x divide-line overflow-hidden rounded-xl border border-ink bg-card text-center">
+          {WEEKDAY_LABELS.map((w, i) => (
+            <div key={w} className={`py-1.5 ${weekdayColor(i)}`}>
+              <p className="text-base leading-tight">{w}</p>
+              <p className="text-[10px] leading-tight">{WEEKDAY_LABELS_EN[i]}</p>
+            </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-y-1.5 text-center">
-          {cells.map((cell) => {
-            const dayRecords = recordsByDate.get(cell.date) ?? [];
+        {/* 칸 사이 1px 틈으로 바탕색이 비쳐 구분선이 된다 */}
+        <div className="mt-2 grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-ink bg-line">
+          {cells.map((cell, i) => {
+            const dayRecords = (recordsByDate.get(cell.date) ?? []).filter((r) => itemMap.has(r.itemId));
             const isSelected = cell.date === selectedDate;
             const isToday = cell.date === today;
             const dayNumber = Number(cell.date.slice(8, 10));
+            const color = isSelected ? "text-paper" : weekdayColor(i % 7);
             return (
               <button
                 key={cell.date}
                 onClick={() => setSelectedDate(cell.date)}
-                className="flex flex-col items-center gap-1 py-1"
+                aria-pressed={isSelected}
+                aria-label={`${Number(cell.date.slice(5, 7))}월 ${dayNumber}일${isToday ? " 오늘" : ""}, 기록 ${dayRecords.length}개`}
+                className={`flex h-16 flex-col items-center gap-1.5 pt-2 ${
+                  isSelected ? "bg-ink" : isToday ? "bg-sand" : "bg-card"
+                }`}
               >
-                <span
-                  className={`w-8 h-8 flex items-center justify-center rounded-full text-sm ${
-                    isSelected
-                      ? "bg-espresso text-cream"
-                      : isToday
-                      ? "bg-clay/50 text-ink"
-                      : cell.inMonth
-                      ? "text-ink"
-                      : "text-stone/40"
-                  }`}
-                >
+                <span className={`text-[22px] leading-none tabular-nums ${color} ${cell.inMonth ? "" : "opacity-30"}`}>
                   {dayNumber}
                 </span>
-                <span className="flex gap-0.5 h-1.5">
-                  {dayRecords.slice(0, 3).map((r) => (
-                    <span key={r.id} className="w-1.5 h-1.5 rounded-full bg-clay" />
+                <span className={`flex h-4 items-center ${isSelected ? "text-paper" : "text-ink"} ${cell.inMonth ? "" : "opacity-30"}`}>
+                  {dayRecords.slice(0, dayRecords.length > 2 ? 1 : 2).map((r) => (
+                    <ItemIcon key={r.id} emoji={itemMap.get(r.itemId)!.emoji} size={16} />
                   ))}
+                  {dayRecords.length > 2 && <span className="ml-0.5 text-xs leading-none">+{dayRecords.length - 1}</span>}
                 </span>
               </button>
             );
@@ -104,7 +112,7 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
           {Number(selectedDate.slice(5, 7))}월 {Number(selectedDate.slice(8, 10))}일 기록
         </h2>
         {selectedRecords.length === 0 ? (
-          <p className="text-sm text-stone">이 날은 기록이 없어요.</p>
+          <p className="text-sm text-mute">이 날은 기록이 없어요.</p>
         ) : (
           <ul className="space-y-2">
             {selectedRecords.map((r) => {
@@ -114,7 +122,7 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
                 <li key={r.id}>
                   <button
                     onClick={() => onOpenItem(item.id)}
-                    className="w-full flex items-center gap-3 bg-white/60 hover:bg-white/90 transition-colors rounded-xl px-4 py-3 text-left"
+                    className="w-full flex items-center gap-3 bg-card rounded-xl px-4 py-3 text-left"
                   >
                     <ItemIcon emoji={item.emoji} />
                     <span className="flex-1 text-ink font-medium">{item.name}</span>

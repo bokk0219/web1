@@ -10,7 +10,8 @@ interface ItemsListProps {
   onAddItem: () => void;
 }
 
-const CATEGORY_ORDER = [...ICON_CATEGORIES.map((c) => c.label), DEFAULT_CATEGORY];
+// "기타"는 이미 ICON_CATEGORIES에 들어 있다. 또 넣으면 같은 묶음이 두 번 보인다
+const CATEGORY_ORDER = ICON_CATEGORIES.map((c) => c.label);
 
 export default function ItemsList({ items, records, onOpenItem, onAddItem }: ItemsListProps) {
   const groups = CATEGORY_ORDER.map((label) => ({
