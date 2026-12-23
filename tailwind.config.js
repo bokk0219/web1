@@ -10,12 +10,15 @@ export default {
         ink: "#1c1b1a",
         mute: "#8c8a86",
         line: "#e7e5e1",
-        sun: "#b3262e", // 달력의 일요일·공휴일
-        sat: "#1f3f7a", // 달력의 토요일
-        // 시작 화면(표지)에만 쓰는 벽걸이 달력 색
+        sun: "#b3262e", // 표지 달력의 일요일
+        sat: "#1f3f7a", // 표지 달력의 토요일
+        // 벽걸이 달력 색: 시작 화면(표지)과 항목 화면들
         "cover-red": "#a8232b",
         "cover-yellow": "#f2cc4b",
         "cover-navy": "#17254f",
+        "cover-mute": "#5f5129",
+        "cover-line": "#eadfb8",
+        "cover-soft": "#fbeebb",
         // 예전 이름은 같은 흑백 팔레트로 연결해 다른 화면도 함께 바뀌게 함
         cream: "#f7f6f3",
         sand: "#efede9",
@@ -33,6 +36,10 @@ export default {
         "dk-accent": "#0a8f6a",
       },
       fontFamily: {
+        // 벽걸이 달력 글꼴 (달력 화면): 숫자 / 한자 요일 / 영문·연도
+        "cal-num": ['"League Spartan"', "Arial Narrow", "sans-serif"],
+        "cal-hanja": ['"M PLUS Rounded 1c"', "sans-serif"],
+        "cal-serif": ['"Old Standard TT"', "Georgia", "serif"],
         emoji: ['"Noto Emoji"', "sans-serif"],
         sans: [
           '"Gowun Dodum"',
