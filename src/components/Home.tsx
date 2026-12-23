@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Item, Record } from "../types";
-import { computeStats, daysAgo, relativeLabel } from "../utils/stats";
+import { computeStats, relativeLabel } from "../utils/stats";
 import ItemIcon from "./ItemIcon";
 
 interface HomeProps {
@@ -19,7 +19,7 @@ export default function Home({ items, records, pinnedItemId, onPinItem, onOpenIt
     .sort((a, b) => (a.date === b.date ? a.createdAt.localeCompare(b.createdAt) : a.date.localeCompare(b.date)))
     .reverse()
     .slice(0, 30);
-  const groups = groupByPeriod(recent);
+  const top = topItems(items, records);
   const recentNames = [...new Set(recent.map((r) => itemMap.get(r.itemId)?.name).filter(Boolean))].slice(0, 5) as string[];
   const pinnedItem = items.find((i) => i.id === pinnedItemId);
   const note = pinnedItem ? pinnedNote(pinnedItem, records) : findNote(items, records);
@@ -48,37 +48,29 @@ export default function Home({ items, records, pinnedItemId, onPinItem, onOpenIt
         </button>
       </div>
 
-      <div className="px-6 mt-14">
-        <h2 className="text-sm font-medium text-ink mb-4">최근 기록</h2>
-        {recent.length === 0 ? (
+      <div className="px-6 mt-12">
+        <h2 className="text-sm text-ink mb-4">가장 많이 한 일</h2>
+        {top.length === 0 ? (
           <EmptyState />
         ) : (
-          <div className="space-y-7">
-            {groups.map((group) => (
-              <section key={group.label}>
-                <h3 className="text-xs text-mute mb-2">{group.label}</h3>
-                <ul className="space-y-1.5">
-                  {group.records.map((r) => {
-                    const item = itemMap.get(r.itemId);
-                    if (!item) return null;
-                    return (
-                      <li key={r.id}>
-                        <button
-                          onClick={() => onOpenItem(item.id)}
-                          className="group w-full flex items-center gap-3 bg-card rounded-xl px-4 py-3 text-left"
-                        >
-                          <span className="transition-transform duration-300 group-active:scale-125 group-active:-rotate-6"><ItemIcon emoji={item.emoji} /></span>
-                          <span className="flex-1 min-w-0 text-ink leading-snug">{item.name}</span>
-                          {r.reason && <span className="max-w-[5.5rem] truncate text-xs text-mute/80">{r.reason}</span>}
-                          <span className="w-12 shrink-0 text-right text-xs text-mute tabular-nums">{relativeLabel(r.date)}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
+          <ol className="space-y-2">
+            {top.map(({ item, count, lastDate }, i) => (
+              <li key={item.id}>
+                <button
+                  onClick={() => onOpenItem(item.id)}
+                  className="group w-full flex items-center gap-3 bg-card rounded-xl px-4 py-3 text-left"
+                >
+                  <span className="w-4 shrink-0 text-center text-xl leading-none text-ink tabular-nums">{i + 1}</span>
+                  <span className="transition-transform duration-300 group-active:scale-125 group-active:-rotate-6"><ItemIcon emoji={item.emoji} /></span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-ink leading-snug">{item.name}</span>
+                    <span className="block text-xs text-mute">마지막 {relativeLabel(lastDate)}</span>
+                  </span>
+                  <span className="shrink-0 text-sm text-ink tabular-nums">{count}회</span>
+                </button>
+              </li>
             ))}
-          </div>
+          </ol>
         )}
       </div>
 
@@ -97,23 +89,18 @@ export default function Home({ items, records, pinnedItemId, onPinItem, onOpenIt
   );
 }
 
-const PERIODS = [
-  { label: "오늘 · 어제", maxDays: 1 },
-  { label: "최근 일주일", maxDays: 6 },
-  { label: "그 전", maxDays: Infinity },
-];
+const TOP_COUNT = 5;
 
-function groupByPeriod(records: Record[]) {
-  return PERIODS.map((period, i) => {
-    const minDays = i === 0 ? -Infinity : PERIODS[i - 1].maxDays + 1;
-    return {
-      label: period.label,
-      records: records.filter((r) => {
-        const days = daysAgo(r.date);
-        return days >= minDays && days <= period.maxDays;
-      }),
-    };
-  }).filter((group) => group.records.length > 0);
+// 기록 횟수가 많은 순서로 5개. 횟수가 같으면 최근에 한 일이 먼저
+function topItems(items: Item[], records: Record[]) {
+  return items
+    .map((item) => {
+      const dates = records.filter((r) => r.itemId === item.id).map((r) => r.date).sort();
+      return { item, count: dates.length, lastDate: dates[dates.length - 1] ?? "" };
+    })
+    .filter((entry) => entry.count > 0)
+    .sort((a, b) => b.count - a.count || b.lastDate.localeCompare(a.lastDate))
+    .slice(0, TOP_COUNT);
 }
 
 function RotatingWord({ words, fallback }: { words: string[]; fallback: string }) {

@@ -32,7 +32,7 @@ export function getMonthMatrix(year: number, month: number): CalendarCell[] {
   let nextDay = 1;
   const nextMonth = month === 11 ? 0 : month + 1;
   const nextYear = month === 11 ? year + 1 : year;
-  while (cells.length < 42) {
+  while (cells.length % 7 !== 0) {
     cells.push({ date: toISO(nextYear, nextMonth, nextDay), inMonth: false });
     nextDay++;
   }

@@ -10,6 +10,12 @@ export default {
         ink: "#1c1b1a",
         mute: "#8c8a86",
         line: "#e7e5e1",
+        sun: "#b3262e", // 달력의 일요일·공휴일
+        sat: "#1f3f7a", // 달력의 토요일
+        // 시작 화면(표지)에만 쓰는 벽걸이 달력 색
+        "cover-red": "#a8232b",
+        "cover-yellow": "#f2cc4b",
+        "cover-navy": "#17254f",
         // 예전 이름은 같은 흑백 팔레트로 연결해 다른 화면도 함께 바뀌게 함
         cream: "#f7f6f3",
         sand: "#efede9",
