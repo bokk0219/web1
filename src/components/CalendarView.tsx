@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Item, Record } from "../types";
 import { getMonthMatrix, WEEKDAY_LABELS } from "../utils/calendar";
+import { holidayName } from "../utils/holidays";
 import { todayISO } from "../storage";
 import ItemIcon from "./ItemIcon";
 
@@ -37,6 +38,8 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
   const selectedRecords = (recordsByDate.get(selectedDate) ?? []).slice().sort((a, b) =>
     a.createdAt.localeCompare(b.createdAt)
   );
+
+  const selectedHoliday = holidayName(selectedDate);
 
   function goToMonth(delta: number) {
     let newMonth = month + delta;
@@ -81,13 +84,14 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
             const isSelected = cell.date === selectedDate;
             const isToday = cell.date === today;
             const dayNumber = Number(cell.date.slice(8, 10));
-            const color = isSelected ? "text-paper" : weekdayColor(i % 7);
+            const holiday = holidayName(cell.date);
+            const color = isSelected ? "text-paper" : holiday ? "text-sun" : weekdayColor(i % 7);
             return (
               <button
                 key={cell.date}
                 onClick={() => setSelectedDate(cell.date)}
                 aria-pressed={isSelected}
-                aria-label={`${Number(cell.date.slice(5, 7))}월 ${dayNumber}일${isToday ? " 오늘" : ""}, 기록 ${dayRecords.length}개`}
+                aria-label={`${Number(cell.date.slice(5, 7))}월 ${dayNumber}일${isToday ? " 오늘" : ""}${holiday ? ` ${holiday}` : ""}, 기록 ${dayRecords.length}개`}
                 className={`flex h-16 flex-col items-center gap-1.5 pt-2 ${
                   isSelected ? "bg-ink" : isToday ? "bg-sand" : "bg-card"
                 }`}
@@ -110,6 +114,7 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
       <div className="px-6 mt-8">
         <h2 className="text-sm font-medium text-ink mb-3">
           {Number(selectedDate.slice(5, 7))}월 {Number(selectedDate.slice(8, 10))}일 기록
+          {selectedHoliday && <span className="ml-2 text-xs text-sun">{selectedHoliday}</span>}
         </h2>
         {selectedRecords.length === 0 ? (
           <p className="text-sm text-mute">이 날은 기록이 없어요.</p>

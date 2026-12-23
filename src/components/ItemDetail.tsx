@@ -12,6 +12,10 @@ interface ItemDetailProps {
   onDeleteItem: () => void;
 }
 
+// 간격 변화 그래프: 최근 10번까지, 가장 긴 막대가 64px
+const CHART_BARS = 10;
+const CHART_HEIGHT = 64;
+
 export default function ItemDetail({
   item,
   records,
@@ -22,7 +26,8 @@ export default function ItemDetail({
 }: ItemDetailProps) {
   const stats = computeStats(records);
   const sortedDesc = [...records].sort((a, b) => b.date.localeCompare(a.date));
-  const maxInterval = Math.max(1, ...stats.intervals);
+  const chartIntervals = stats.intervals.slice(-CHART_BARS);
+  const maxInterval = Math.max(1, ...chartIntervals);
 
   return (
     <div className="min-h-screen bg-cream pb-28">
@@ -56,14 +61,17 @@ export default function ItemDetail({
 
         {stats.intervals.length > 1 && (
           <div className="bg-white/60 rounded-2xl p-5 mt-3">
-            <p className="text-xs text-stone mb-3">간격 변화</p>
-            <div className="flex items-end gap-1.5 h-20">
-              {stats.intervals.map((v, i) => (
+            <div className="mb-3 flex items-baseline justify-between text-xs text-stone">
+              <p>간격 변화 (일)</p>
+              <p>오른쪽이 최근</p>
+            </div>
+            <div className="flex items-end gap-1.5">
+              {chartIntervals.map((v, i) => (
                 <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                  <span className="text-xs leading-none text-ink tabular-nums">{v}</span>
                   <div
-                    className="w-full bg-clay rounded-t-sm"
-                    style={{ height: `${Math.max(8, (v / maxInterval) * 100)}%` }}
-                    title={`${v}일`}
+                    className="w-full max-w-12 bg-clay rounded-t-sm"
+                    style={{ height: Math.max(4, (v / maxInterval) * CHART_HEIGHT) }}
                   />
                 </div>
               ))}
