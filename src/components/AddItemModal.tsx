@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { ICON_CATEGORIES } from "../storage";
+import { DEFAULT_CATEGORY, ICON_CATEGORIES } from "../storage";
 import ItemIcon from "./ItemIcon";
+
+const ALL_EMOJIS = ICON_CATEGORIES.flatMap((c) => c.emojis);
 
 interface AddItemModalProps {
   onClose: () => void;
@@ -16,22 +18,12 @@ interface AddItemModalProps {
 
 export default function AddItemModal({ onClose, onCreate }: AddItemModalProps) {
   const [name, setName] = useState("");
-  const [category, setCategory] = useState(ICON_CATEGORIES[0].label);
-  const [emoji, setEmoji] = useState(ICON_CATEGORIES[0].emojis[0]);
+  const [emoji, setEmoji] = useState(ALL_EMOJIS[0]);
   const [trackPrice, setTrackPrice] = useState(false);
   const [trackQuantity, setTrackQuantity] = useState(false);
   const [reasonText, setReasonText] = useState("");
 
   const canSubmit = name.trim().length > 0;
-  const currentEmojis = ICON_CATEGORIES.find((c) => c.label === category)?.emojis ?? [];
-
-  function selectCategory(label: string) {
-    setCategory(label);
-    const emojis = ICON_CATEGORIES.find((c) => c.label === label)?.emojis ?? [];
-    if (!emojis.includes(emoji)) {
-      setEmoji(emojis[0]);
-    }
-  }
 
   function handleSubmit() {
     if (!canSubmit) return;
@@ -39,6 +31,8 @@ export default function AddItemModal({ onClose, onCreate }: AddItemModalProps) {
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
+    // 화면에서는 분류를 쓰지 않지만, 저장 구조를 지키려고 아이콘에 맞는 분류를 그대로 적어 둔다
+    const category = ICON_CATEGORIES.find((c) => c.emojis.includes(emoji))?.label ?? DEFAULT_CATEGORY;
     onCreate({ name: name.trim(), emoji, category, trackPrice, trackQuantity, reasonOptions });
   }
 
@@ -62,26 +56,9 @@ export default function AddItemModal({ onClose, onCreate }: AddItemModalProps) {
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm text-ink">분류</label>
-          <div className="flex flex-wrap gap-2">
-            {ICON_CATEGORIES.map((c) => (
-              <button
-                key={c.label}
-                onClick={() => selectCategory(c.label)}
-                className={`px-3 py-1.5 rounded-full text-sm ${
-                  category === c.label ? "bg-cover-navy text-card" : "bg-card text-ink"
-                }`}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-2">
           <label className="text-sm text-ink">아이콘</label>
           <div className="grid grid-cols-7 gap-2">
-            {currentEmojis.map((e) => (
+            {ALL_EMOJIS.map((e) => (
               <button
                 key={e}
                 onClick={() => setEmoji(e)}
