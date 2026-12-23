@@ -30,20 +30,20 @@ export default function ItemDetail({
   const maxInterval = Math.max(1, ...chartIntervals);
 
   return (
-    <div className="min-h-screen bg-cream pb-28">
-      <div className="px-6 pt-10 pb-4 flex items-center gap-3">
-        <button onClick={onBack} className="text-stone text-lg">‹</button>
-        <h1 className="text-xl text-ink flex items-center gap-2">
+    <div className="min-h-screen bg-paper pb-28">
+      <div className="bg-red px-6 py-8 flex items-center gap-3">
+        <button onClick={onBack} className="text-card text-lg">‹</button>
+        <h1 className="text-xl text-card flex items-center gap-2">
           <ItemIcon emoji={item.emoji} size={20} />
           <span>{item.name}</span>
         </h1>
       </div>
 
-      <div className="px-6">
-        <div className="bg-white/60 rounded-2xl p-5 space-y-4">
+      <div className="px-6 pt-6">
+        <div className="bg-card rounded-2xl p-5 space-y-4">
           <p className="text-lg text-ink">총 {stats.count}회 기록</p>
           {stats.count === 0 ? (
-            <p className="text-sm text-stone">아직 패턴을 발견하기엔 기록이 부족해요. 하나 더 기록해볼까요?</p>
+            <p className="text-sm text-mute">아직 패턴을 발견하기엔 기록이 부족해요. 하나 더 기록해볼까요?</p>
           ) : (
             <div className="grid grid-cols-2 gap-3 text-sm">
               <StatBox label="평균 간격" value={stats.average !== null ? `${stats.average}일` : "-"} />
@@ -53,15 +53,15 @@ export default function ItemDetail({
             </div>
           )}
           {stats.daysSinceLast !== null && (
-            <p className="text-xs text-stone">
+            <p className="text-xs text-mute">
               {stats.daysSinceLast === 0 ? "오늘 기록했어요." : `마지막 기록으로부터 ${stats.daysSinceLast}일 지났어요.`}
             </p>
           )}
         </div>
 
         {stats.intervals.length > 1 && (
-          <div className="bg-white/60 rounded-2xl p-5 mt-3">
-            <div className="mb-3 flex items-baseline justify-between text-xs text-stone">
+          <div className="bg-card rounded-2xl p-5 mt-3">
+            <div className="mb-3 flex items-baseline justify-between text-xs text-mute">
               <p>간격 변화 (일)</p>
               <p>오른쪽이 최근</p>
             </div>
@@ -70,7 +70,7 @@ export default function ItemDetail({
                 <div key={i} className="flex-1 flex flex-col items-center gap-1">
                   <span className="text-xs leading-none text-ink tabular-nums">{v}</span>
                   <div
-                    className="w-full max-w-12 bg-clay rounded-t-sm"
+                    className="w-full max-w-12 bg-navy rounded-t-sm"
                     style={{ height: Math.max(4, (v / maxInterval) * CHART_HEIGHT) }}
                   />
                 </div>
@@ -81,35 +81,35 @@ export default function ItemDetail({
 
         <button
           onClick={onAddRecord}
-          className="w-full bg-espresso text-cream rounded-2xl py-3.5 font-medium mt-5"
+          className="w-full bg-navy text-card rounded-2xl py-3.5 mt-5"
         >
           ＋ 이 항목 기록하기
         </button>
 
         <div className="mt-8">
-          <h2 className="text-sm font-medium text-ink mb-3">기록 목록</h2>
+          <h2 className="text-sm text-ink mb-3">기록 목록</h2>
           {sortedDesc.length === 0 ? (
-            <p className="text-sm text-stone">아직 기록이 없어요.</p>
+            <p className="text-sm text-mute">아직 기록이 없어요.</p>
           ) : (
             <ul className="space-y-2">
               {sortedDesc.map((r) => (
                 <li
                   key={r.id}
-                  className="flex items-center gap-3 bg-white/50 rounded-xl px-4 py-3"
+                  className="flex items-center gap-3 bg-card rounded-xl px-4 py-3"
                 >
                   <div className="flex-1">
-                    <p className="text-ink text-sm font-medium">{formatDateKorean(r.date)}</p>
+                    <p className="text-ink text-sm">{formatDateKorean(r.date)}</p>
                     <div className="flex flex-wrap gap-1.5 mt-1">
                       {r.reason && <Tag>{r.reason}</Tag>}
                       {r.price !== undefined && <Tag>{r.price.toLocaleString()}원</Tag>}
                       {r.quantity !== undefined && <Tag>{r.quantity}개</Tag>}
-                      {r.memo && <span className="text-xs text-stone">{r.memo}</span>}
+                      {r.memo && <span className="text-xs text-mute">{r.memo}</span>}
                     </div>
                   </div>
-                  <span className="text-xs text-stone">{relativeLabel(r.date)}</span>
+                  <span className="text-xs text-mute">{relativeLabel(r.date)}</span>
                   <button
                     onClick={() => onDeleteRecord(r.id)}
-                    className="text-stone/60 hover:text-stone text-xs px-1"
+                    className="text-mute hover:text-ink text-xs px-1"
                   >
                     삭제
                   </button>
@@ -119,7 +119,7 @@ export default function ItemDetail({
           )}
         </div>
 
-        <button onClick={onDeleteItem} className="w-full text-center text-xs text-stone/70 mt-10 py-2">
+        <button onClick={onDeleteItem} className="w-full text-center text-xs text-mute mt-10 py-2">
           이 항목 삭제하기
         </button>
       </div>
@@ -129,13 +129,13 @@ export default function ItemDetail({
 
 function StatBox({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-sand/60 rounded-xl px-3 py-2.5">
-      <p className="text-stone text-xs">{label}</p>
+    <div className="bg-soft rounded-xl px-3 py-2.5">
+      <p className="text-mute text-xs">{label}</p>
       <p className="text-lg text-ink">{value}</p>
     </div>
   );
 }
 
 function Tag({ children }: { children: ReactNode }) {
-  return <span className="text-xs text-espresso bg-beige/70 rounded-full px-2 py-0.5">{children}</span>;
+  return <span className="text-xs text-ink bg-soft rounded-full px-2 py-0.5">{children}</span>;
 }

@@ -5,21 +5,15 @@ export default {
     extend: {
       colors: {
         // DESIGN.md 토큰
-        paper: "#f7f6f3",
+        paper: "#f2cc4b", // 바탕 노랑
         card: "#ffffff",
+        red: "#a8232b", // 화면 윗부분 띠, 일요일·공휴일
+        navy: "#17254f", // 버튼, 고른 것
+        sat: "#1f3f7a", // 토요일
         ink: "#1c1b1a",
-        mute: "#8c8a86",
-        line: "#e7e5e1",
-        sun: "#b3262e", // 달력의 일요일·공휴일
-        sat: "#1f3f7a", // 달력의 토요일
-        // 예전 이름은 같은 흑백 팔레트로 연결해 다른 화면도 함께 바뀌게 함
-        cream: "#f7f6f3",
-        sand: "#efede9",
-        beige: "#e7e5e1",
-        clay: "#bdbab4",
-        brown: "#5e5c58",
-        espresso: "#1c1b1a",
-        stone: "#8c8a86",
+        mute: "#5f5129",
+        line: "#eadfb8",
+        soft: "#fbeebb", // 흰 카드 안의 옅은 칸
         // 띡! 쇼핑 (ddik/)
         "dk-bg": "#f5f6f4",
         "dk-ink": "#15181a",

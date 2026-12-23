@@ -44,7 +44,7 @@ export default function Splash({ firstVisit, onStart }: SplashProps) {
           <p className="mt-2 text-sm text-mute">많은 일도, 차곡차곡.</p>
         </div>
         <div className="w-full rounded-xl border border-ink bg-card">
-          <div className="h-3 rounded-t-[11px] bg-ink" />
+          <div className="h-6 rounded-t-[11px] bg-red" />
           <div className="grid grid-cols-7 px-3 pt-2 text-center text-[10px] text-mute">
             {WEEKDAYS.map((d) => (
               <span key={d}>{d}</span>
@@ -55,7 +55,7 @@ export default function Splash({ firstVisit, onStart }: SplashProps) {
               const drop = dropByDay.get(day);
               return (
                 <span key={day} className="flex h-9 flex-col items-center">
-                  <span className="text-[9px] leading-3 text-clay tabular-nums">{day}</span>
+                  <span className="text-[9px] leading-3 text-mute tabular-nums">{day}</span>
                   {drop && (
                     <span className="mt-0.5 animate-drop opacity-0" style={dropStyle(drop)}>
                       <ItemIcon emoji={drop.emoji} size={20} />
@@ -70,7 +70,7 @@ export default function Splash({ firstVisit, onStart }: SplashProps) {
       {firstVisit ? (
         <button
           onClick={onStart}
-          className="w-full max-w-xs animate-fade-up rounded-xl bg-ink py-3.5 font-medium text-paper opacity-0 active:scale-[0.98] transition-transform"
+          className="w-full max-w-xs animate-fade-up rounded-xl bg-navy py-3.5 text-card opacity-0 active:scale-[0.98] transition-transform"
           style={{ animationDelay: `${LAST_LANDING + 0.3}s` }}
         >
           시작하기
