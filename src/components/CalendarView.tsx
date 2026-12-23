@@ -56,9 +56,9 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
         <div className="flex items-center justify-between mb-4">
           <button onClick={() => goToMonth(-1)} className="h-11 w-11 text-left text-2xl text-mute" aria-label="이전 달">‹</button>
           <h1 className="flex items-baseline text-ink" aria-label={`${year}년 ${month + 1}월`}>
-            <span className="w-14 text-right font-cal-serif text-lg">{year}</span>
-            <span className="w-20 origin-bottom scale-y-110 text-center font-cal-num text-[56px] font-extrabold leading-none">{month + 1}</span>
-            <span className="w-14 font-cal-serif text-lg">{MONTH_LABELS_EN[month]}</span>
+            <span className="w-14 text-right font-cal-serif text-lg text-cover-navy">{year}</span>
+            <span className="w-20 origin-bottom scale-y-110 text-center font-cal-num text-[56px] text-cover-red font-extrabold leading-none">{month + 1}</span>
+            <span className="w-14 font-cal-serif text-lg text-cover-navy">{MONTH_LABELS_EN[month]}</span>
           </h1>
           <button onClick={() => goToMonth(1)} className="h-11 w-11 text-right text-2xl text-mute" aria-label="다음 달">›</button>
         </div>
@@ -90,10 +90,10 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
                   isSelected ? "bg-ink" : isToday ? "bg-sand" : "bg-card"
                 }`}
               >
-                {/* 다른 달은 사진처럼 테두리만 있는 숫자, 공휴일은 밑줄 */}
+                {/* 다른 달은 사진처럼 테두리만 있는 숫자, 공휴일은 빨간색 */}
                 <span
-                  className={`border-b-2 font-cal-num text-2xl font-extrabold leading-none ${isSelected ? "text-paper" : "text-ink"} ${
-                    holiday ? "border-current" : "border-transparent"
+                  className={`font-cal-num text-2xl font-extrabold leading-none ${
+                    isSelected ? "text-paper" : holiday ? "text-cover-red" : "text-ink"
                   } ${cell.inMonth ? "" : "opacity-50 [-webkit-text-fill-color:transparent] [-webkit-text-stroke:0.75px_currentColor]"}`}
                 >
                   <span className="inline-block origin-bottom scale-y-110">{dayNumber}</span>
@@ -113,7 +113,7 @@ export default function CalendarView({ items, records, onOpenItem }: CalendarVie
       <div className="px-6 mt-8">
         <h2 className="text-sm font-medium text-ink mb-3">
           {Number(selectedDate.slice(5, 7))}월 {Number(selectedDate.slice(8, 10))}일 기록
-          {selectedHoliday && <span className="ml-2 text-xs text-mute">{selectedHoliday}</span>}
+          {selectedHoliday && <span className="ml-2 text-xs text-cover-red">{selectedHoliday}</span>}
         </h2>
         {selectedRecords.length === 0 ? (
           <p className="text-sm text-mute">이 날은 기록이 없어요.</p>
